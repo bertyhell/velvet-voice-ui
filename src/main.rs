@@ -247,14 +247,25 @@ impl App {
                 ui.set_update_message("You have the newest version.".into());
             }
             Ok(update::Check::Available(release)) => {
+                let manual = !update::can_install();
                 ui.set_update_state(UpdateState::Available);
                 ui.set_update_version(release.version.clone().into());
+                ui.set_update_manual(manual);
                 ui.set_update_message(
-                    format!(
-                        "Version {} is out: a {:.0} MB download that replaces this program.",
-                        release.version,
-                        release.size as f64 / 1e6
-                    )
+                    if manual {
+                        format!(
+                            "Version {} is out. This copy is in a folder the app cannot write to \
+                             (installed with the .deb package, or by an administrator): get the new \
+                             version from the download page.",
+                            release.version
+                        )
+                    } else {
+                        format!(
+                            "Version {} is out: a {:.0} MB download that replaces this copy.",
+                            release.version,
+                            release.size as f64 / 1e6
+                        )
+                    }
                     .into(),
                 );
                 self.release = Some(release);
@@ -263,7 +274,7 @@ impl App {
                 ui,
                 format!(
                     "Version {version} is out, but has no {} to update to yet.",
-                    update::asset_name()
+                    update::asset_name().unwrap_or("package for this computer")
                 ),
             ),
             Err(e) => {
@@ -295,6 +306,8 @@ fn main() -> anyhow::Result<()> {
     let paths = Paths::new()?;
     let settings = Settings::load(&paths);
     let ui = AppWindow::new()?;
+    // Matches the desktop file on Linux, so the window gets its icon and name there.
+    slint::set_xdg_app_id("velvet-voice")?;
 
     let language_names: Vec<SharedString> =
         Language::ALL.iter().map(|l| l.label().into()).collect();
@@ -528,12 +541,12 @@ fn main() -> anyhow::Result<()> {
         })
     });
 
-    ui.on_open_releases(|| {
-        if let Err(e) = update::open_releases_page() {
+    ui.on_open_download_page(|| {
+        if let Err(e) = update::open_download_page() {
             log::warn!("{e:#}");
             with_app(move |_, ui| {
                 ui.set_update_message(
-                    format!("Cannot open a browser: go to {}", update::releases_page()).into(),
+                    format!("Cannot open a browser: go to {}", update::DOWNLOAD_PAGE).into(),
                 )
             });
         }

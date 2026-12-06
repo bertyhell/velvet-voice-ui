@@ -6,7 +6,8 @@ export enum UpdateState {
     checking,
     /// This is the newest release.
     latest,
-    /// A newer release can be installed: `update-version`.
+    /// A newer release is out: `update-version`. It is installed from the app, or downloaded from
+    /// the download page when `update-manual` (this copy cannot replace itself).
     available,
     downloading,
     /// Installed: the app runs the new version once restarted.
@@ -287,13 +288,14 @@ component AboutButton {
     in property <string> version;
     in property <UpdateState> update-state;
     in property <string> update-version;
+    in property <bool> update-manual;
     in property <string> update-message;
     /// 0..1 while downloading, or below 0 when the size is not known.
     in property <float> update-progress: -1;
     callback check-update();
     callback install-update();
     callback restart-app();
-    callback open-releases();
+    callback open-download-page();
 
     width: button.width;
     height: button.height;
@@ -403,7 +405,7 @@ component AboutButton {
 
                         Button {
                             text: root.update-state == UpdateState.checking ? "Checking…"
-                                : root.update-state == UpdateState.available ? "Update to version " + root.update-version
+                                : root.update-state == UpdateState.available ? (root.update-manual ? "Download version " : "Update to version ") + root.update-version
                                 : root.update-state == UpdateState.downloading ? "Updating…"
                                 : root.update-state == UpdateState.ready ? "Restart now"
                                 : root.update-state == UpdateState.failed ? "Check again"
@@ -411,7 +413,9 @@ component AboutButton {
                             primary: root.update-state == UpdateState.available || root.update-state == UpdateState.ready;
                             enabled: root.update-state != UpdateState.checking && root.update-state != UpdateState.downloading;
                             clicked => {
-                                if root.update-state == UpdateState.available {
+                                if root.update-state == UpdateState.available && root.update-manual {
+                                    root.open-download-page();
+                                } else if root.update-state == UpdateState.available {
                                     root.install-update();
                                 } else if root.update-state == UpdateState.ready {
                                     root.restart-app();
@@ -424,7 +428,7 @@ component AboutButton {
                         if root.update-state == UpdateState.failed: Button {
                             text: "Download page";
                             clicked => {
-                                root.open-releases();
+                                root.open-download-page();
                             }
                         }
 
@@ -512,12 +516,13 @@ export component AppWindow inherits Window {
     in property <string> version;
     in property <UpdateState> update-state;
     in property <string> update-version;
+    in property <bool> update-manual;
     in property <string> update-message;
     in property <float> update-progress: -1;
     callback check-update();
     callback install-update();
     callback restart-app();
-    callback open-releases();
+    callback open-download-page();
 
     VerticalLayout {
         padding: 8px;
@@ -549,6 +554,7 @@ export component AppWindow inherits Window {
                         version: root.version;
                         update-state: root.update-state;
                         update-version: root.update-version;
+                        update-manual: root.update-manual;
                         update-message: root.update-message;
                         update-progress: root.update-progress;
                         check-update => {
@@ -560,8 +566,8 @@ export component AppWindow inherits Window {
                         restart-app => {
                             root.restart-app();
                         }
-                        open-releases => {
-                            root.open-releases();
+                        open-download-page => {
+                            root.open-download-page();
                         }
                     }
                 }

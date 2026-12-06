@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=VelvetVoice
+GenericName=Text to Speech
+Comment=Turn text into speech, entirely on this computer
+Exec=velvet-voice
+Icon=velvet-voice
+Terminal=false
+Categories=AudioVideo;Audio;
+Keywords=tts;speech;voice;text to speech;read aloud;
+StartupWMClass=velvet-voice

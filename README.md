@@ -5,6 +5,8 @@ A small desktop app for **text to speech** with the
 [Slint](https://slint.dev). Type some text, pick a voice and press **Generate speech**. From the
 command line you can also clone a voice of your own from a short recording.
 
+**[Download VelvetVoice for Windows, macOS or Linux](https://bertyhell.github.io/velvet-voice-ui/)**
+
 ![The VelvetVoice UI window](docs/screenshot.png)
 
 It speaks **English, French, German, Spanish, Italian, Portuguese and Dutch**. English uses
@@ -21,13 +23,13 @@ voice:
 
 | Language | Voice | Model | Listen |
 | --- | --- | --- | --- |
-| English | Alba | VelvetVoice Small | [english.wav](examples/english.wav) |
-| Dutch | Daan | Kyutai Standard | [dutch.wav](examples/dutch.wav) |
-| French | Estelle | Kyutai Standard | [french.wav](examples/french.wav) |
-| German | Juergen | Kyutai Standard | [german.wav](examples/german.wav) |
-| Spanish | Lola | Kyutai Standard | [spanish.wav](examples/spanish.wav) |
-| Italian | Giovanni | Kyutai Standard | [italian.wav](examples/italian.wav) |
-| Portuguese | Rafael | Kyutai Standard | [portuguese.wav](examples/portuguese.wav) |
+| English | Alba | VelvetVoice Small | [english.wav](docs/examples/english.wav) |
+| Dutch | Daan | Kyutai Standard | [dutch.wav](docs/examples/dutch.wav) |
+| French | Estelle | Kyutai Standard | [french.wav](docs/examples/french.wav) |
+| German | Juergen | Kyutai Standard | [german.wav](docs/examples/german.wav) |
+| Spanish | Lola | Kyutai Standard | [spanish.wav](docs/examples/spanish.wav) |
+| Italian | Giovanni | Kyutai Standard | [italian.wav](docs/examples/italian.wav) |
+| Portuguese | Rafael | Kyutai Standard | [portuguese.wav](docs/examples/portuguese.wav) |
 
 The English example says "Hello! This voice was made by VelvetVoice, entirely on my own computer.
 No cloud, no Python, just one small program." The others say the same in their language, without
@@ -38,24 +40,22 @@ VelvetVoice by YatharthS for English, Pocket TTS by Kyutai for the other languag
 
 ## Download
 
-Every [release](https://github.com/bertyhell/velvet-voice-ui/releases/latest) has a ready-made
-program for each platform. It is one file: no installer, nothing else to install.
+The [download page](https://bertyhell.github.io/velvet-voice-ui/) picks the right file for your
+computer. Every [release](https://github.com/bertyhell/velvet-voice-ui/releases/latest) has:
 
-| Platform | File |
-| --- | --- |
-| Linux (x86_64) | `velvet-voice-linux-x86_64` |
-| Windows (x86_64) | `velvet-voice-windows-x86_64.exe` |
-| macOS, Apple silicon | `velvet-voice-macos-aarch64` |
-| macOS, Intel | `velvet-voice-macos-x86_64` |
+| Platform | File | Install |
+| --- | --- | --- |
+| Windows 10 and 11, 64-bit | `VelvetVoice-windows-x64.exe` | None: it is the program. Keep it anywhere and run it. |
+| macOS 11 or later, Apple silicon and Intel | `VelvetVoice-macos.dmg` | Open it and drag VelvetVoice to Applications. |
+| Ubuntu, Debian, Mint, 64-bit | `VelvetVoice-linux-amd64.deb` | Open it with the software installer, or `sudo apt install ./VelvetVoice-linux-amd64.deb`. |
+| Any Linux, 64-bit | `VelvetVoice-linux-x86_64.tar.gz` | Unpack it and run `velvet-voice`. The desktop file and icon are next to it. |
 
-Each comes with a `.sha256` file to check it against.
+`SHA256SUMS` lists the checksum of each file.
 
-- **Linux and macOS**: make it executable first, with `chmod +x velvet-voice-*`.
-- **macOS**: the program is not notarized. Downloaded through a browser, it is blocked the first
-  time. Allow it under System Settings → Privacy & Security, or remove the quarantine flag with
-  `xattr -d com.apple.quarantine velvet-voice-macos-*`.
-- **Windows**: SmartScreen may warn about an unknown publisher. Choose "More info", then "Run
-  anyway".
+- **macOS**: the app is not notarized. The first time, macOS says it cannot check it: open System
+  Settings → Privacy & Security and choose **Open Anyway**.
+- **Windows**: SmartScreen may warn about an unrecognized app. Choose **More info**, then **Run
+  anyway**.
 
 To update, open the **(i)** at the right of the tab bar and press **Check for updates** (see
 [Updates](#updates)).
@@ -174,14 +174,15 @@ The app never looks for updates by itself. In the **(i)** popup, **Check for upd
 for the latest release of this repository. When it is newer, the button becomes **Update to version
 x.y.z**:
 
-1. The app downloads the program for your platform from the release.
-2. It checks the program against the release's SHA-256 file.
-3. It puts the program in place of the running one.
+1. The app downloads the file for your platform from the release: the `.exe` on Windows, the
+   `.tar.gz` on Linux, the `.dmg` on macOS.
+2. It checks the file against the release's `SHA256SUMS`.
+3. It puts the new version in place of this copy. On macOS it swaps the whole `VelvetVoice.app`.
 4. **Restart now** starts the new version.
 
-Models, voices and settings are kept. The update needs write access to the folder the program is
-in. When the app cannot replace itself, for example when it is installed system-wide, **Download
-page** opens the release instead.
+Models, voices and settings are kept. The update needs write access to the folder the app is in.
+A copy installed from the `.deb` package, or by an administrator, cannot replace itself. The
+button then reads **Download version x.y.z** and opens the download page.
 
 ## Building
 
@@ -284,6 +285,9 @@ Set `RUST_LOG=velvet_voice=debug` for more logging.
 | Audio playback thread (rodio) | `src/player.rs` |
 | Hub download with checksum and optional token | `src/download.rs` |
 | Checking for and installing a new release | `src/update.rs` |
+| Desktop file, macOS `Info.plist`, Windows icon | `packaging/` |
+| Download page (GitHub Pages) | `docs/index.html` |
+| Continuous integration and releases | `.github/workflows/` |
 | Settings, trained voices, finding the Hugging Face token | `src/storage.rs` |
 | Safe reader for the `.pt` bundle | `src/engine/torch_pt.rs`, `src/engine/bundle.rs` |
 | pocket-tts flow LM and Mimi, through the [`ptts`](https://github.com/gabrieldemarmiesse/xn-ptts) crate | `src/engine/model.rs` |
@@ -306,9 +310,15 @@ publish a release:
    git push origin v0.2.0
    ```
 
-`.github/workflows/release.yml` then builds the four programs and publishes them, with their SHA-256
-files, as the release of that tag. The tag must match the version in `Cargo.toml`. The installed
-apps offer the update from then on.
+`.github/workflows/release.yml` then builds the four files of the [Download](#download) table and
+publishes them, with `SHA256SUMS`, as the release of that tag. The tag must match the version in
+`Cargo.toml`. The file names stay the same from release to release. The download page then links
+to the new version, and the installed apps offer the update.
+
+To build the Debian package yourself, install [cargo-deb](https://github.com/kornelski/cargo-deb)
+and run `cargo deb`.
+
+The download page is `docs/index.html`, served by GitHub Pages from the `docs` folder of `main`.
 
 ## Limitations
 

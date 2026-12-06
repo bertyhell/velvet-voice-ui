@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VelvetVoice: text to speech on your computer</title>
+<meta name="description" content="Type text, pick a voice and hear it. Free text to speech in seven languages that runs entirely on your computer, for Windows, macOS and Linux.">
+<meta property="og:title" content="VelvetVoice: text to speech on your computer">
+<meta property="og:description" content="Free text to speech in seven languages that runs entirely on your computer.">
+<meta property="og:image" content="https://bertyhell.github.io/velvet-voice-ui/screenshot.png">
+<link rel="icon" type="image/png" href="icon.png">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5f3;
+    --surface: #ffffff;
+    --text: #1b1a19;
+    --muted: #5f5c58;
+    --border: #e4e1dc;
+    --accent: #f4b04c;
+    --accent-hover: #f7bf6a;
+    --accent-text: #241603;
+    --link: #a5620a;
+    --radius: 10px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #151515;
+      --surface: #1f1f1f;
+      --text: #f2f1ef;
+      --muted: #a8a49f;
+      --border: #2f2e2c;
+      --link: #f4b04c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  }
+  a { color: var(--link); }
+  code {
+    font: 0.9em ui-monospace, "SF Mono", Consolas, "Liberation Mono", monospace;
+    background: color-mix(in srgb, var(--text) 8%, transparent);
+    padding: 0.1em 0.35em;
+    border-radius: 4px;
+    overflow-wrap: anywhere;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 24px; }
+
+  header.top { display: flex; align-items: center; justify-content: space-between; padding: 20px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; font-weight: 650; font-size: 18px; }
+  .brand img { width: 32px; height: 32px; }
+  header.top nav a { color: var(--muted); text-decoration: none; font-size: 15px; }
+  header.top nav a:hover { color: var(--text); }
+
+  .hero { text-align: center; padding: 48px 0 32px; }
+  h1 { font-size: clamp(32px, 5.5vw, 52px); line-height: 1.1; letter-spacing: -0.02em; margin: 0 auto 18px; max-width: 14em; text-wrap: balance; }
+  .lead { font-size: clamp(17px, 2.2vw, 20px); color: var(--muted); max-width: 34em; margin: 0 auto 32px; text-wrap: pretty; }
+
+  .button {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--accent); color: var(--accent-text);
+    font-size: 18px; font-weight: 650; text-decoration: none;
+    padding: 15px 28px; border-radius: var(--radius); border: 0; cursor: pointer;
+    box-shadow: 0 1px 0 rgb(0 0 0 / 0.08), 0 8px 24px -10px rgb(244 176 76 / 0.7);
+    transition: background 0.15s, transform 0.15s;
+  }
+  .button:hover { background: var(--accent-hover); }
+  .button:active { transform: translateY(1px); }
+  .button:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 55%, var(--text)); outline-offset: 3px; }
+  .button svg { width: 20px; height: 20px; flex: none; }
+  .meta { color: var(--muted); font-size: 14px; margin: 12px 0 0; min-height: 1.55em; }
+  .hint { color: var(--muted); font-size: 14px; margin: 6px auto 0; max-width: 34em; text-wrap: pretty; }
+  .hint:empty { display: none; }
+  .hint code { white-space: nowrap; }
+
+  details.other { margin: 20px auto 0; max-width: 760px; }
+  details.other > summary {
+    display: inline-block; cursor: pointer; list-style: none;
+    color: var(--link); font-size: 15px; text-decoration: underline; text-underline-offset: 3px;
+  }
+  details.other > summary::-webkit-details-marker { display: none; }
+  details.other > summary::after { content: " ▾"; text-decoration: none; display: inline-block; margin-left: 2px; }
+  details.other[open] > summary::after { content: " ▴"; }
+  .platforms { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; text-align: left; }
+  .platform { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; }
+  .platform h3 { margin: 0 0 10px; font-size: 16px; }
+  .platform ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  .platform a { font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+  .platform a:hover { text-decoration: underline; }
+  .platform .what { display: block; color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 2px; }
+  .all { color: var(--muted); font-size: 13px; margin: 14px 0 0; }
+
+  figure.shot { margin: 40px auto 0; max-width: 860px; }
+  figure.shot img { width: 100%; height: auto; display: block; border-radius: 12px; box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55), 0 0 0 1px rgb(0 0 0 / 0.08); }
+
+  section.listen { padding: 72px 0 24px; text-align: center; }
+  h2 { font-size: 28px; letter-spacing: -0.01em; margin: 0 0 8px; }
+  section.listen > p { color: var(--muted); margin: 0 auto 24px; max-width: 34em; }
+  .samples { list-style: none; padding: 0; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; max-width: 760px; }
+  .sample {
+    position: relative; overflow: hidden;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--surface); color: var(--text); border: 1px solid var(--border);
+    font: inherit; font-size: 15px; padding: 9px 16px 9px 12px; border-radius: 999px; cursor: pointer;
+  }
+  .sample:hover { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+  .sample:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .sample .progress { position: absolute; inset: 0 auto 0 0; width: 0; background: color-mix(in srgb, var(--accent) 22%, transparent); pointer-events: none; }
+  .sample svg { width: 16px; height: 16px; flex: none; position: relative; }
+  .sample span { position: relative; }
+  .sample .len { color: var(--muted); font-size: 13px; }
+
+  .points { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 56px 0 24px; }
+  .point { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px 22px; }
+  .point h3 { margin: 0 0 6px; font-size: 16px; }
+  .point p { margin: 0; color: var(--muted); font-size: 15px; }
+
+  footer { color: var(--muted); font-size: 13px; text-align: center; padding: 40px 0 48px; }
+  footer p { margin: 4px 0; }
+
+  @media (max-width: 760px) {
+    .platforms, .points { grid-template-columns: 1fr; }
+    .hero { padding-top: 24px; }
+    .hint code { white-space: normal; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="./"><img src="icon.png" alt="" width="32" height="32">VelvetVoice</a>
+    <nav><a href="https://github.com/bertyhell/velvet-voice-ui">GitHub</a></nav>
+  </header>
+
+  <main>
+    <section class="hero">
+      <h1>Text to speech that stays on your computer</h1>
+      <p class="lead">Type text, pick a voice and hear it a moment later. Seven languages and 27 voices,
+        with no account and no cloud.</p>
+
+      <a id="download" class="button" href="https://github.com/bertyhell/velvet-voice-ui/releases/latest">
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3v10M5.5 8.5 10 13l4.5-4.5M4 17h12"/></svg>
+        <span id="download-label">Download VelvetVoice</span>
+      </a>
+      <p id="download-meta" class="meta">For Windows, macOS and Linux</p>
+      <p id="download-hint" class="hint"></p>
+
+      <details id="other" class="other">
+        <summary>Other downloads</summary>
+        <div class="platforms">
+          <section class="platform">
+            <h3>Windows</h3>
+            <ul>
+              <li><a data-file="windows" href="https://github.com/bertyhell/velvet-voice-ui/releases/latest/download/VelvetVoice-windows-x64.exe">Program (.exe)</a>
+                <span class="what" data-what="windows">Windows 10 and 11, 64-bit</span></li>
+            </ul>
+          </section>
+          <section class="platform">
+            <h3>macOS</h3>
+            <ul>
+              <li><a data-file="macos" href="https://github.com/bertyhell/velvet-voice-ui/releases/latest/download/VelvetVoice-macos.dmg">Disk image (.dmg)</a>
+                <span class="what" data-what="macos">Apple silicon and Intel, macOS 11 or later</span></li>
+            </ul>
+          </section>
+          <section class="platform">
+            <h3>Linux</h3>
+            <ul>
+              <li><a data-file="deb" href="https://github.com/bertyhell/velvet-voice-ui/releases/latest/download/VelvetVoice-linux-amd64.deb">Debian package (.deb)</a>
+                <span class="what" data-what="deb">Ubuntu, Debian, Mint and other .deb systems, 64-bit</span></li>
+              <li><a data-file="tar" href="https://github.com/bertyhell/velvet-voice-ui/releases/latest/download/VelvetVoice-linux-x86_64.tar.gz">Archive (.tar.gz)</a>
+                <span class="what" data-what="tar">Any distribution, 64-bit</span></li>
+            </ul>
+          </section>
+        </div>
+        <p class="all">Release notes, checksums and older versions are on the
+          <a href="https://github.com/bertyhell/velvet-voice-ui/releases">releases page</a>.</p>
+      </details>
+    </section>
+
+    <figure class="shot">
+      <img src="screenshot.png" width="1720" height="1314" alt="The VelvetVoice window: a language, model and voice picker above a text box, with Generate speech, Play and Save WAV buttons below.">
+    </figure>
+
+    <section class="listen">
+      <h2>Listen</h2>
+      <p>Each language in its own voice, generated by the app on a laptop at 48 kHz.</p>
+      <ul class="samples">
+        <li><button class="sample" type="button" data-src="examples/english.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>English</span><span class="len">7 s</span></button></li>
+        <li><button class="sample" type="button" data-src="examples/dutch.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Nederlands</span><span class="len">8 s</span></button></li>
+        <li><button class="sample" type="button" data-src="examples/french.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Français</span><span class="len">6 s</span></button></li>
+        <li><button class="sample" type="button" data-src="examples/german.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Deutsch</span><span class="len">7 s</span></button></li>
+        <li><button class="sample" type="button" data-src="examples/spanish.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Español</span><span class="len">8 s</span></button></li>
+        <li><button class="sample" type="button" data-src="examples/italian.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Italiano</span><span class="len">8 s</span></button></li>
+        <li><button class="sample" type="button" data-src="examples/portuguese.wav"><span class="progress"></span><svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon" d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg><span>Português</span><span class="len">7 s</span></button></li>
+      </ul>
+    </section>
+
+    <section class="points">
+      <div class="point">
+        <h3>Private</h3>
+        <p>Your text never leaves your computer. After the first model download it works offline.</p>
+      </div>
+      <div class="point">
+        <h3>One small program</h3>
+        <p>No Python, no installer full of extras. It runs on the CPU of an ordinary laptop, faster than real time.</p>
+      </div>
+      <div class="point">
+        <h3>Free and open source</h3>
+        <p>The app is Apache-2.0. It keeps itself up to date when you ask it to, from the (i) menu.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>English uses VelvetVoice by YatharthS, the other languages Pocket TTS by Kyutai, both CC-BY-4.0: credit them when you publish audio made with them.</p>
+    <p>Built with Rust and <a href="https://slint.dev">Slint</a> · <a href="https://github.com/bertyhell/velvet-voice-ui">Source code</a></p>
+  </footer>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  const REPO = "bertyhell/velvet-voice-ui";
+  const RELEASES = "https://github.com/" + REPO + "/releases/latest";
+
+  // The files of every release, as the release workflow names them.
+  const FILES = {
+    windows: { name: "VelvetVoice-windows-x64.exe", os: "Windows", what: "Windows 10 and 11, 64-bit" },
+    macos: { name: "VelvetVoice-macos.dmg", os: "macOS", what: "Apple silicon and Intel, macOS 11 or later" },
+    deb: { name: "VelvetVoice-linux-amd64.deb", os: "Linux", what: "Ubuntu, Debian, Mint and other .deb systems, 64-bit" },
+    tar: { name: "VelvetVoice-linux-x86_64.tar.gz", os: "Linux", what: "Any distribution, 64-bit" },
+  };
+  const HINTS = {
+    windows: "If SmartScreen warns about an unrecognized app, choose <b>More info</b>, then <b>Run anyway</b>.",
+    macos: "Open it and drag VelvetVoice to Applications. The first time, macOS cannot check the app: open <b>System Settings → Privacy &amp; Security</b> and choose <b>Open Anyway</b>.",
+    deb: "Open it with your software installer, or run <code>sudo apt install ./VelvetVoice-linux-amd64.deb</code>.",
+  };
+  for (const key in FILES) {
+    FILES[key].url = RELEASES + "/download/" + FILES[key].name;
+  }
+
+  function platform() {
+    const ua = navigator.userAgent;
+    const name = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    if (/android|iphone|ipad|ipod/i.test(ua) || (navigator.userAgentData && navigator.userAgentData.mobile)) return null;
+    if (/win/i.test(name) || /windows/i.test(ua)) return "windows";
+    if (/mac/i.test(name) || /mac os x/i.test(ua)) return "macos";
+    if (/linux|x11|cros/i.test(name + " " + ua)) return "deb";
+    return null;
+  }
+
+  function megabytes(bytes) {
+    return Math.round(bytes / 1e6) + " MB";
+  }
+
+  let release = null;
+
+  function render() {
+    const key = platform();
+    const button = document.getElementById("download");
+    const label = document.getElementById("download-label");
+    const meta = document.getElementById("download-meta");
+    const hint = document.getElementById("download-hint");
+    const version = release ? release.version : null;
+
+    for (const link of document.querySelectorAll("[data-file]")) {
+      const file = FILES[link.dataset.file];
+      link.href = file.url;
+      const what = document.querySelector('[data-what="' + link.dataset.file + '"]');
+      if (what && file.size) {
+        what.textContent = file.what + " · " + megabytes(file.size);
+      }
+    }
+
+    if (!key) {
+      label.textContent = "See all downloads";
+      button.href = "#other";
+      button.onclick = function (event) {
+        event.preventDefault();
+        const other = document.getElementById("other");
+        other.open = true;
+        other.scrollIntoView({ behavior: "smooth", block: "start" });
+      };
+      meta.textContent = (version ? "Version " + version + " · " : "") + "for Windows, macOS and Linux";
+      return;
+    }
+
+    const file = FILES[key];
+    label.textContent = "Download for " + file.os;
+    button.href = file.url;
+    const parts = [];
+    if (version) parts.push("Version " + version);
+    if (file.size) parts.push(megabytes(file.size));
+    parts.push(file.what);
+    meta.textContent = parts.join(" · ");
+    hint.innerHTML = HINTS[key] || "";
+  }
+
+  render();
+
+  // The version and sizes of the latest release; the links work without them.
+  fetch("https://api.github.com/repos/" + REPO + "/releases/latest", {
+    headers: { Accept: "application/vnd.github+json" },
+  })
+    .then(function (response) {
+      return response.ok ? response.json() : Promise.reject(response.status);
+    })
+    .then(function (data) {
+      release = { version: String(data.tag_name || "").replace(/^v/, "") };
+      for (const key in FILES) {
+        const asset = (data.assets || []).find(function (a) { return a.name === FILES[key].name; });
+        if (asset) {
+          FILES[key].url = asset.browser_download_url;
+          FILES[key].size = asset.size;
+        } else {
+          // An older release, from before these names: its page has the files.
+          FILES[key].url = data.html_url || RELEASES;
+        }
+      }
+      render();
+    })
+    .catch(function () { /* keep the plain links */ });
+
+  // The samples: one plays at a time.
+  const PLAY = "M4 2.5v11l9-5.5z";
+  const PAUSE = "M4 2.5h3v11H4zM9 2.5h3v11H9z";
+  let current = null;
+  const audio = new Audio();
+  audio.preload = "none";
+
+  function show(button, playing) {
+    button.querySelector(".icon").setAttribute("d", playing ? PAUSE : PLAY);
+    button.setAttribute("aria-pressed", playing ? "true" : "false");
+  }
+
+  for (const button of document.querySelectorAll(".sample")) {
+    button.setAttribute("aria-pressed", "false");
+    button.addEventListener("click", function () {
+      if (current === button && !audio.paused) {
+        audio.pause();
+        return;
+      }
+      if (current !== button) {
+        if (current) {
+          show(current, false);
+          current.querySelector(".progress").style.width = "0";
+        }
+        current = button;
+        audio.src = button.dataset.src;
+      }
+      audio.play().catch(function () { show(button, false); });
+    });
+  }
+  audio.addEventListener("play", function () { if (current) show(current, true); });
+  audio.addEventListener("pause", function () { if (current) show(current, false); });
+  audio.addEventListener("ended", function () {
+    if (current) current.querySelector(".progress").style.width = "0";
+  });
+  audio.addEventListener("timeupdate", function () {
+    if (current && audio.duration) {
+      current.querySelector(".progress").style.width = (100 * audio.currentTime / audio.duration) + "%";
+    }
+  });
+})();
+</script>
+</body>
+</html>

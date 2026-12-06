@@ -1,6 +1,13 @@
-# Pushing a tag such as v0.2.0 builds the app for every platform and publishes a GitHub release
-# with the programs and their SHA-256 files, which "Check for updates" in the app installs from.
-# The tag must match the version in Cargo.toml.
+# Pushing a tag such as v0.2.0 builds the app for every platform and publishes a GitHub release:
+#
+#   VelvetVoice-windows-x64.exe       Windows, the program itself
+#   VelvetVoice-macos.dmg             macOS, a universal app (Apple silicon and Intel)
+#   VelvetVoice-linux-amd64.deb       Debian, Ubuntu, Mint…
+#   VelvetVoice-linux-x86_64.tar.gz   any Linux: the program, its desktop file and icon
+#   SHA256SUMS                        the checksums of all of them
+#
+# The names stay the same from release to release: the download page links to them, and "Check
+# for updates" in the app installs from them. The tag must match the version in Cargo.toml.
 name: Release
 
 on:
@@ -34,84 +41,155 @@ jobs:
         run: |
           gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
             gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
-              --title "VelvetVoice UI $GITHUB_REF_NAME"
+              --title "VelvetVoice UI $GITHUB_REF_NAME" \
+              --notes "**Download VelvetVoice for your computer: https://bertyhell.github.io/velvet-voice-ui/**"
 
-  build:
-    name: ${{ matrix.name }}
+  linux:
+    name: Linux x86_64
     needs: release
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Linux x86_64
-            # The oldest supported Ubuntu: the program then runs on older glibc versions too.
-            os: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            binary: velvet-voice
-            asset: velvet-voice-linux-x86_64
-            features: ""
-          - name: Windows x86_64
-            os: windows-latest
-            target: x86_64-pc-windows-msvc
-            binary: velvet-voice.exe
-            asset: velvet-voice-windows-x86_64.exe
-            features: ""
-          - name: macOS Apple silicon
-            os: macos-latest
-            target: aarch64-apple-darwin
-            binary: velvet-voice
-            asset: velvet-voice-macos-aarch64
-            features: --features accelerate
-          - name: macOS Intel
-            os: macos-latest
-            target: x86_64-apple-darwin
-            binary: velvet-voice
-            asset: velvet-voice-macos-x86_64
-            features: --features accelerate
-    runs-on: ${{ matrix.os }}
+    # The oldest supported Ubuntu: the program then runs on older glibc versions too.
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.target }}
 
       - uses: Swatinem/rust-cache@v2
-        with:
-          key: ${{ matrix.target }}
 
-      - name: Install Linux dependencies
-        if: runner.os == 'Linux'
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+
+      - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y cmake pkg-config libasound2-dev libfontconfig1-dev libxkbcommon-dev
 
       - name: Build
-        run: cargo build --release --locked --target ${{ matrix.target }} ${{ matrix.features }}
+        run: cargo build --release --locked --target x86_64-unknown-linux-gnu
+
+      - name: Package
+        run: |
+          mkdir upload
+          cargo deb --no-build --target x86_64-unknown-linux-gnu \
+            --output upload/VelvetVoice-linux-amd64.deb
+          dpkg-deb --info upload/VelvetVoice-linux-amd64.deb
+          dpkg-deb --contents upload/VelvetVoice-linux-amd64.deb
+
+          dir="$RUNNER_TEMP/velvet-voice"
+          mkdir "$dir"
+          cp target/x86_64-unknown-linux-gnu/release/velvet-voice packaging/linux/velvet-voice.desktop \
+            README.md THIRD_PARTY_NOTICES.md "$dir/"
+          cp ui/icon.png "$dir/velvet-voice.png"
+          tar -czf upload/VelvetVoice-linux-x86_64.tar.gz -C "$RUNNER_TEMP" velvet-voice
+          tar -tzvf upload/VelvetVoice-linux-x86_64.tar.gz
+
+      - name: Upload to the release
+        run: gh release upload "$GITHUB_REF_NAME" upload/* --clobber
+
+  windows:
+    name: Windows x64
+    needs: release
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked --target x86_64-pc-windows-msvc
 
       - name: Package
         shell: bash
         run: |
-          mkdir dist
-          cp "target/${{ matrix.target }}/release/${{ matrix.binary }}" "dist/${{ matrix.asset }}"
-          cd dist
-          if command -v sha256sum > /dev/null; then
-            sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
-          else
-            shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
-          fi
-          cat "${{ matrix.asset }}.sha256"
+          mkdir upload
+          cp target/x86_64-pc-windows-msvc/release/velvet-voice.exe upload/VelvetVoice-windows-x64.exe
 
       - name: Upload to the release
         shell: bash
-        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+        run: gh release upload "$GITHUB_REF_NAME" upload/* --clobber
+
+  macos:
+    name: macOS universal
+    needs: release
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build for Apple silicon and Intel
+        run: |
+          cargo build --release --locked --features accelerate --target aarch64-apple-darwin
+          cargo build --release --locked --features accelerate --target x86_64-apple-darwin
+
+      - name: Make VelvetVoice.app
+        run: |
+          version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+          app="$RUNNER_TEMP/dmg/VelvetVoice.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          lipo -create -output "$app/Contents/MacOS/velvet-voice" \
+            target/aarch64-apple-darwin/release/velvet-voice \
+            target/x86_64-apple-darwin/release/velvet-voice
+          sed "s/@VERSION@/$version/g" packaging/macos/Info.plist > "$app/Contents/Info.plist"
+
+          iconset="$RUNNER_TEMP/AppIcon.iconset"
+          mkdir "$iconset"
+          for size in 16 32 128 256; do
+            sips -z $size $size ui/icon.png --out "$iconset/icon_${size}x${size}.png" > /dev/null
+            double=$((size * 2))
+            sips -z $double $double ui/icon.png --out "$iconset/icon_${size}x${size}@2x.png" > /dev/null
+          done
+          iconutil -c icns "$iconset" -o "$app/Contents/Resources/AppIcon.icns"
+
+          # Not notarized: an ad-hoc signature, which Apple silicon requires to run it at all.
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          lipo -info "$app/Contents/MacOS/velvet-voice"
+          "$app/Contents/MacOS/velvet-voice" --help | head -1
+
+      - name: Make the disk image
+        run: |
+          ln -s /Applications "$RUNNER_TEMP/dmg/Applications"
+          mkdir upload
+          for attempt in 1 2 3; do
+            hdiutil create -volname VelvetVoice -srcfolder "$RUNNER_TEMP/dmg" -ov -format UDZO \
+              upload/VelvetVoice-macos.dmg && break
+            sleep 10
+          done
+          # Open it the way "Check for updates" does.
+          mount="$RUNNER_TEMP/mount"
+          mkdir "$mount"
+          hdiutil attach -nobrowse -noautoopen -readonly -mountpoint "$mount" upload/VelvetVoice-macos.dmg
+          "$mount/VelvetVoice.app/Contents/MacOS/velvet-voice" --help | head -1
+          hdiutil detach "$mount"
+
+      - name: Upload to the release
+        run: gh release upload "$GITHUB_REF_NAME" upload/* --clobber
 
   publish:
     name: Publish the release
-    needs: [release, build]
+    needs: [release, linux, windows, macos]
     # Also when one platform failed: the others still get their update. The run shows the failure.
     if: ${{ !cancelled() && needs.release.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
+      - name: Write the checksums
+        run: |
+          mkdir files
+          cd files
+          gh release download "$GITHUB_REF_NAME" --pattern 'VelvetVoice-*'
+          sha256sum VelvetVoice-* > SHA256SUMS
+          cat SHA256SUMS
+          gh release upload "$GITHUB_REF_NAME" SHA256SUMS --clobber
+
       - name: Publish
         run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest
