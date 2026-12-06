@@ -318,8 +318,8 @@ to the new version, and the installed apps offer the update.
 To build the Debian package yourself, install [cargo-deb](https://github.com/kornelski/cargo-deb)
 and run `cargo deb`.
 
-The download page is `docs/index.html`. `.github/workflows/pages.yml` publishes the `docs` folder
-to GitHub Pages whenever it changes on `main`.
+The download page is `docs/index.html`. GitHub Pages serves the `docs` folder of `main`, so a
+change to it is live a minute after it is pushed.
 
 ## Limitations
 
