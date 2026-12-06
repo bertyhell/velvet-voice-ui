@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux
+            os: ubuntu-latest
+            binary: velvet-voice
+            features: ""
+          - name: Windows
+            os: windows-latest
+            binary: velvet-voice.exe
+            features: ""
+          - name: macOS
+            os: macos-latest
+            binary: velvet-voice
+            features: --features accelerate
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config libasound2-dev libfontconfig1-dev libxkbcommon-dev
+
+      - name: Check formatting
+        if: runner.os == 'Linux'
+        run: cargo fmt --check
+
+      - name: Test
+        run: cargo test --release --locked ${{ matrix.features }}
+
+      - name: Build
+        run: cargo build --release --locked ${{ matrix.features }}
+
+      - name: Command line smoke test
+        shell: bash
+        run: ./target/release/${{ matrix.binary }} --help
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: velvet-voice-${{ runner.os }}
+          path: target/release/${{ matrix.binary }}

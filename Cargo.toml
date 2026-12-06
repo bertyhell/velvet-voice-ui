@@ -1,0 +1,62 @@
+[package]
+name = "velvet-voice-ui"
+version = "0.1.0"
+edition = "2024"
+description = "A tiny desktop UI for the VelvetVoice text-to-speech model, written in Rust and Slint"
+license = "Apache-2.0"
+publish = false
+build = "build.rs"
+
+[[bin]]
+name = "velvet-voice"
+path = "src/main.rs"
+
+[features]
+default = []
+# Apple's Accelerate framework for the matrix products, for macOS builds.
+accelerate = ["ptts/accelerate"]
+
+[dependencies]
+# The pocket-tts model VelvetVoice is built on, in pure Rust: xn-ptts, through the fork the
+# official pocket-tts binary uses (it adds the small 7M/18M models), pinned to the same commit.
+ptts = { git = "https://github.com/gabrieldemarmiesse/xn-ptts", rev = "7efa26973f81bba42cf2ace8da2c1eb9b605d54d", default-features = false, features = ["audio"] }
+# Must be the version ptts uses, its tensors cross the boundary.
+xn = "0.2.11"
+
+anyhow = "1"
+directories = "6"
+env_logger = { version = "0.11", default-features = false, features = ["auto-color", "humantime"] }
+half = "2"
+libm = "0.2"
+log = "0.4"
+matrixmultiply = { version = "0.3", features = ["threading"] }
+rand = { version = "0.9", default-features = false, features = ["std", "std_rng"] }
+rand_distr = "0.5"
+realfft = "3"
+rfd = "0.18"
+rodio = { version = "0.23", default-features = false, features = ["playback"] }
+safetensors = "0.7"
+self-replace = "1.5"
+sentencepiece = { version = "0.14", features = ["static"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+slint = "1.19"
+symphonia = { version = "0.5.3", features = ["all"] }
+tokenizers = { version = "0.23.1", default-features = false, features = ["fancy-regex"] }
+ureq = "3"
+zip = { version = "9", default-features = false }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
+
+# The model is slow without optimizations; keep the dependencies optimized in debug builds.
+[profile.dev.package."*"]
+opt-level = 3
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.60", features = ["Win32_System_Console"] }

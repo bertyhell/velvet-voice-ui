@@ -1,0 +1,117 @@
+# Pushing a tag such as v0.2.0 builds the app for every platform and publishes a GitHub release
+# with the programs and their SHA-256 files, which "Check for updates" in the app installs from.
+# The tag must match the version in Cargo.toml.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+
+jobs:
+  release:
+    name: Create the draft release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the tag matches Cargo.toml
+        run: |
+          version=$(grep -m1 '^version = ' Cargo.toml | cut -d'"' -f2)
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
+            exit 1
+          fi
+
+      - name: Create the release
+        run: |
+          gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1 ||
+            gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes \
+              --title "VelvetVoice UI $GITHUB_REF_NAME"
+
+  build:
+    name: ${{ matrix.name }}
+    needs: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: Linux x86_64
+            # The oldest supported Ubuntu: the program then runs on older glibc versions too.
+            os: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            binary: velvet-voice
+            asset: velvet-voice-linux-x86_64
+            features: ""
+          - name: Windows x86_64
+            os: windows-latest
+            target: x86_64-pc-windows-msvc
+            binary: velvet-voice.exe
+            asset: velvet-voice-windows-x86_64.exe
+            features: ""
+          - name: macOS Apple silicon
+            os: macos-latest
+            target: aarch64-apple-darwin
+            binary: velvet-voice
+            asset: velvet-voice-macos-aarch64
+            features: --features accelerate
+          - name: macOS Intel
+            os: macos-latest
+            target: x86_64-apple-darwin
+            binary: velvet-voice
+            asset: velvet-voice-macos-x86_64
+            features: --features accelerate
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Install Linux dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake pkg-config libasound2-dev libfontconfig1-dev libxkbcommon-dev
+
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }} ${{ matrix.features }}
+
+      - name: Package
+        shell: bash
+        run: |
+          mkdir dist
+          cp "target/${{ matrix.target }}/release/${{ matrix.binary }}" "dist/${{ matrix.asset }}"
+          cd dist
+          if command -v sha256sum > /dev/null; then
+            sha256sum "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          else
+            shasum -a 256 "${{ matrix.asset }}" > "${{ matrix.asset }}.sha256"
+          fi
+          cat "${{ matrix.asset }}.sha256"
+
+      - name: Upload to the release
+        shell: bash
+        run: gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+
+  publish:
+    name: Publish the release
+    needs: [release, build]
+    # Also when one platform failed: the others still get their update. The run shows the failure.
+    if: ${{ !cancelled() && needs.release.result == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish
+        run: gh release edit "$GITHUB_REF_NAME" --draft=false --latest

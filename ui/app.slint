@@ -1,0 +1,725 @@
+import { Button, ComboBox, TextEdit, CheckBox, ProgressIndicator, AboutSlint, VerticalBox, HorizontalBox, Palette } from "std-widgets.slint";
+
+/// Where checking for and installing a new release of the app stands.
+export enum UpdateState {
+    idle,
+    checking,
+    /// This is the newest release.
+    latest,
+    /// A newer release can be installed: `update-version`.
+    available,
+    downloading,
+    /// Installed: the app runs the new version once restarted.
+    ready,
+    failed,
+}
+
+component Label inherits Text {
+    vertical-alignment: center;
+    color: Palette.foreground;
+}
+
+component Hint inherits Text {
+    wrap: word-wrap;
+    color: Palette.foreground.transparentize(0.35);
+    font-size: 12px;
+}
+
+// A drop-down like the Fluent ComboBox, whose list shows every entry: the standard one shows at
+// most six and scrolls the rest out of sight.
+component FullComboBox {
+    in property <[string]> model;
+    in-out property <int> current-index;
+    in property <bool> enabled: true;
+    callback selected(int);
+
+    property <length> item-height: 40px;
+    property <length> popup-padding: 4px;
+    property <bool> open;
+
+    min-width: max(160px, layout.min-width);
+    min-height: max(32px, layout.min-height);
+    horizontal-stretch: 1;
+    vertical-stretch: 0;
+    forward-focus: focus;
+
+    accessible-role: combobox;
+    accessible-enabled: root.enabled;
+    accessible-expandable: true;
+    accessible-expanded: root.open;
+    accessible-value: root.model[root.current-index];
+    accessible-action-expand => {
+        root.show();
+    }
+
+    function show() {
+        if root.enabled {
+            root.open = true;
+            popup.show();
+        }
+    }
+
+    function pick(index: int) {
+        if root.enabled && index >= 0 && index < root.model.length && index != root.current-index {
+            root.current-index = index;
+            root.selected(index);
+        }
+    }
+
+    function keys(event: KeyEvent) -> EventResult {
+        if event.text == Key.UpArrow {
+            root.pick(root.current-index - 1);
+            return accept;
+        } else if event.text == Key.DownArrow {
+            root.pick(root.current-index + 1);
+            return accept;
+        }
+        return reject;
+    }
+
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.show();
+                return accept;
+            }
+            return root.keys(event);
+        }
+    }
+
+    background := Rectangle {
+        border-radius: 3px;
+        border-width: 1px;
+        border-color: focus.has-focus && root.enabled ? Palette.accent-background : Palette.border;
+        background: !root.enabled ? Palette.control-background.transparentize(0.5) : touch.pressed ? Palette.control-background.darker(0.08) : touch.has-hover ? Palette.control-background.brighter(0.08) : Palette.control-background;
+
+        layout := HorizontalLayout {
+            padding-left: 11px;
+            padding-right: 11px;
+            spacing: 8px;
+
+            Text {
+                horizontal-stretch: 1;
+                vertical-alignment: center;
+                overflow: elide;
+                text: root.model[root.current-index];
+                color: root.enabled ? Palette.control-foreground : Palette.control-foreground.transparentize(0.6);
+                accessible-role: none;
+            }
+
+            Path {
+                width: 12px;
+                height: 7px;
+                y: (parent.height - self.height) / 2;
+                viewbox-width: 12;
+                viewbox-height: 7;
+                commands: "M 1 1 L 6 6 L 11 1";
+                stroke: root.enabled ? Palette.control-foreground.transparentize(0.3) : Palette.control-foreground.transparentize(0.7);
+                stroke-width: 1.5px;
+                accessible-role: none;
+            }
+        }
+    }
+
+    touch := TouchArea {
+        enabled: root.enabled;
+        clicked => {
+            focus.focus();
+            root.show();
+        }
+    }
+
+    popup := PopupWindow {
+        x: 0;
+        y: -4px;
+        width: root.width;
+        height: root.model.length * root.item-height + 2 * root.popup-padding;
+        close-policy: close-on-click-outside;
+        forward-focus: popup-focus;
+
+        popup-focus := FocusScope {
+            focus-changed-event => {
+                if !self.has-focus {
+                    root.open = false;
+                }
+            }
+            key-pressed(event) => {
+                if event.text == Key.Return || event.text == Key.Escape {
+                    root.open = false;
+                    popup.close();
+                    return accept;
+                }
+                return root.keys(event);
+            }
+
+            Rectangle {
+                border-radius: 7px;
+                background: Palette.alternate-background;
+                border-width: 1px;
+                border-color: Palette.border;
+                drop-shadow-blur: 16px;
+                drop-shadow-offset-y: 8px;
+                drop-shadow-color: #00000040;
+
+                VerticalLayout {
+                    padding: root.popup-padding;
+                    alignment: start;
+
+                    for value[index] in root.model: Rectangle {
+                        height: root.item-height;
+
+                        Rectangle {
+                            width: parent.width - 6px;
+                            height: parent.height - 4px;
+                            border-radius: 4px;
+                            background: item-touch.has-hover ? Palette.foreground.transparentize(0.9) : index == root.current-index ? Palette.foreground.transparentize(0.94) : transparent;
+                        }
+
+                        if index == root.current-index: Rectangle {
+                            x: 3px;
+                            width: 3px;
+                            height: 16px;
+                            border-radius: 1.5px;
+                            background: Palette.accent-background;
+                        }
+
+                        Text {
+                            x: 16px;
+                            width: parent.width - 32px;
+                            height: parent.height;
+                            vertical-alignment: center;
+                            overflow: elide;
+                            text: value;
+                            color: Palette.foreground;
+                        }
+
+                        item-touch := TouchArea {
+                            clicked => {
+                                root.pick(index);
+                                root.open = false;
+                                popup.close();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// The selected tab of the Fluent tab widget, on its own: the window has one page.
+component PageTab {
+    in property <string> title;
+    property <bool> dark: Palette.color-scheme == ColorScheme.dark;
+
+    width: label.preferred-width + 24px;
+    accessible-role: tab;
+    accessible-label: root.title;
+    accessible-item-selected: true;
+
+    Rectangle {
+        clip: true;
+        Rectangle {
+            y: 1px;
+            height: parent.height + self.border-radius;
+            border-radius: 7px;
+            border-width: 1px;
+            border-color: root.dark ? #0000001A : #0000000F;
+            background: root.dark ? #3A3A3A73 : #FFFFFFB3;
+        }
+    }
+
+    label := Text {
+        text: root.title;
+        font-size: 14px;
+        font-weight: 600;
+        vertical-alignment: center;
+        horizontal-alignment: center;
+        color: Palette.control-foreground;
+        accessible-role: none;
+    }
+}
+
+// A borderless icon button, as in the Fluent title bars.
+component IconButton {
+    in property <string> label;
+    callback clicked();
+    out property <bool> has-hover: touch.has-hover;
+
+    width: 28px;
+    height: 28px;
+    forward-focus: focus;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => {
+        root.clicked();
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            return reject;
+        }
+    }
+
+    Rectangle {
+        border-radius: 4px;
+        background: touch.pressed ? Palette.foreground.transparentize(0.94) : touch.has-hover ? Palette.foreground.transparentize(0.9) : transparent;
+        border-width: focus.has-focus ? 2px : 0px;
+        border-color: Palette.foreground;
+    }
+
+    @children
+
+    touch := TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+// The (i) at the right end of the tab bar: what the app is, its version, and its updates.
+component AboutButton {
+    in property <string> version;
+    in property <UpdateState> update-state;
+    in property <string> update-version;
+    in property <string> update-message;
+    /// 0..1 while downloading, or below 0 when the size is not known.
+    in property <float> update-progress: -1;
+    callback check-update();
+    callback install-update();
+    callback restart-app();
+    callback open-releases();
+
+    width: button.width;
+    height: button.height;
+
+    button := IconButton {
+        label: "About VelvetVoice UI";
+        clicked => {
+            popup.show();
+        }
+
+        property <brush> ink: self.has-hover ? Palette.foreground : Palette.foreground.transparentize(0.3);
+
+        Rectangle {
+            width: 18px;
+            height: 18px;
+            border-radius: 9px;
+            border-width: 1.5px;
+            border-color: button.ink;
+
+            Rectangle {
+                y: 4px;
+                width: 2px;
+                height: 2px;
+                border-radius: 1px;
+                background: button.ink;
+            }
+
+            Rectangle {
+                y: 7.5px;
+                width: 2px;
+                height: 6.5px;
+                border-radius: 0.5px;
+                background: button.ink;
+            }
+        }
+    }
+
+    popup := PopupWindow {
+        x: root.width - self.width;
+        y: root.height + 6px;
+        width: 500px;
+        height: content.preferred-height;
+        close-policy: close-on-click-outside;
+        forward-focus: popup-focus;
+
+        popup-focus := FocusScope {
+            key-pressed(event) => {
+                if event.text == Key.Escape {
+                    popup.close();
+                    return accept;
+                }
+                return reject;
+            }
+
+            Rectangle {
+                border-radius: 8px;
+                background: Palette.alternate-background;
+                border-width: 1px;
+                border-color: Palette.border;
+                drop-shadow-blur: 16px;
+                drop-shadow-offset-y: 8px;
+                drop-shadow-color: #00000040;
+
+                content := VerticalLayout {
+                    padding: 20px;
+                    padding-top: 14px;
+                    spacing: 12px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+
+                        Text {
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                            text: "VelvetVoice UI";
+                            font-size: 20px;
+                            font-weight: 600;
+                            color: Palette.foreground;
+                        }
+
+                        close := IconButton {
+                            label: "Close";
+                            clicked => {
+                                popup.close();
+                            }
+
+                            Path {
+                                width: 10px;
+                                height: 10px;
+                                viewbox-width: 10;
+                                viewbox-height: 10;
+                                commands: "M 0 0 L 10 10 M 10 0 L 0 10";
+                                stroke: close.has-hover ? Palette.foreground : Palette.foreground.transparentize(0.3);
+                                stroke-width: 1.25px;
+                            }
+                        }
+                    }
+
+                    // The version, and updating to the newest release.
+                    HorizontalLayout {
+                        spacing: 12px;
+
+                        Label {
+                            text: "Version " + root.version;
+                            font-weight: 600;
+                        }
+
+                        Button {
+                            text: root.update-state == UpdateState.checking ? "Checking…"
+                                : root.update-state == UpdateState.available ? "Update to version " + root.update-version
+                                : root.update-state == UpdateState.downloading ? "Updating…"
+                                : root.update-state == UpdateState.ready ? "Restart now"
+                                : root.update-state == UpdateState.failed ? "Check again"
+                                : "Check for updates";
+                            primary: root.update-state == UpdateState.available || root.update-state == UpdateState.ready;
+                            enabled: root.update-state != UpdateState.checking && root.update-state != UpdateState.downloading;
+                            clicked => {
+                                if root.update-state == UpdateState.available {
+                                    root.install-update();
+                                } else if root.update-state == UpdateState.ready {
+                                    root.restart-app();
+                                } else {
+                                    root.check-update();
+                                }
+                            }
+                        }
+
+                        if root.update-state == UpdateState.failed: Button {
+                            text: "Download page";
+                            clicked => {
+                                root.open-releases();
+                            }
+                        }
+
+                        if root.update-state == UpdateState.downloading: VerticalLayout {
+                            alignment: center;
+                            ProgressIndicator {
+                                width: 100px;
+                                indeterminate: root.update-progress < 0;
+                                progress: max(0, root.update-progress);
+                            }
+                        }
+
+                        Rectangle {
+                            horizontal-stretch: 1;
+                        }
+                    }
+
+                    if root.update-message != "": Text {
+                        text: root.update-message;
+                        wrap: word-wrap;
+                        font-size: 12px;
+                        color: root.update-state == UpdateState.failed ? #d13438 : Palette.foreground.transparentize(0.25);
+                    }
+
+                    Hint {
+                        font-size: 13px;
+                        text: "Text to speech that runs entirely on this computer.\n\nEnglish: VelvetVoice by YatharthS, licensed CC-BY-4.0 (huggingface.co/YatharthS/VelvetVoice).\nFrench, German, Spanish, Italian, Portuguese and Dutch: Pocket TTS by Kyutai, licensed CC-BY-4.0 (huggingface.co/kyutai).\nCredit the model when you publish audio made with it.\n\nBuilt on Pocket TTS by Kyutai (MIT), xn-ptts (MIT or Apache-2.0), LavaSR (Apache-2.0) and Vocos (MIT).\n\nOnly clone voices you have the right to use.";
+                    }
+
+                    HorizontalLayout {
+                        alignment: start;
+                        AboutSlint {
+                            preferred-height: 120px;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component AppWindow inherits Window {
+    title: "VelvetVoice";
+    icon: @image-url("icon.png");
+    preferred-width: 860px;
+    preferred-height: 620px;
+    min-width: 660px;
+    min-height: 500px;
+
+    // Status bar.
+    in property <string> status-text: "Starting…";
+    in property <bool> status-busy;
+    /// 0..1 while busy, or below 0 for an indeterminate wait.
+    in property <float> status-progress: -1;
+    in property <bool> status-error;
+
+    // Language and model.
+    in property <[string]> language-names;
+    in-out property <int> language-index;
+    callback language-selected(int);
+    in property <bool> model-ready;
+    in property <[string]> model-names;
+    in-out property <int> model-index;
+    callback model-selected(int);
+
+    // Generating speech.
+    in property <[string]> voice-names;
+    in-out property <int> voice-index;
+    in-out property <bool> hd: true;
+    in property <bool> hd-available: true;
+    in-out property <string> text;
+    in property <bool> generating;
+    in property <float> generate-progress;
+    in property <bool> has-audio;
+    in property <bool> playing;
+    in property <string> audio-info;
+    callback voice-selected(int);
+    callback hd-toggled(bool);
+    callback generate();
+    callback stop-generation();
+    callback toggle-playback();
+    callback save-audio();
+
+    // The About popup: the version and updates.
+    in property <string> version;
+    in property <UpdateState> update-state;
+    in property <string> update-version;
+    in property <string> update-message;
+    in property <float> update-progress: -1;
+    callback check-update();
+    callback install-update();
+    callback restart-app();
+    callback open-releases();
+
+    VerticalLayout {
+        padding: 8px;
+        spacing: 6px;
+
+        VerticalLayout {
+            vertical-stretch: 1;
+
+            // The tab bar: the page's tab, then the About button at the right end.
+            HorizontalLayout {
+                height: 36px;
+
+                PageTab {
+                    title: "Generate";
+                }
+
+                Rectangle {
+                    horizontal-stretch: 1;
+
+                    Rectangle {
+                        y: parent.height - self.height;
+                        height: 1px;
+                        background: Palette.color-scheme == ColorScheme.dark ? #FFFFFF14 : #00000014;
+                    }
+
+                    AboutButton {
+                        x: parent.width - self.width - 2px;
+                        y: (parent.height - self.height) / 2;
+                        version: root.version;
+                        update-state: root.update-state;
+                        update-version: root.update-version;
+                        update-message: root.update-message;
+                        update-progress: root.update-progress;
+                        check-update => {
+                            root.check-update();
+                        }
+                        install-update => {
+                            root.install-update();
+                        }
+                        restart-app => {
+                            root.restart-app();
+                        }
+                        open-releases => {
+                            root.open-releases();
+                        }
+                    }
+                }
+            }
+
+            VerticalBox {
+                vertical-stretch: 1;
+
+                GridLayout {
+                    spacing: 8px;
+
+                    Row {
+                        Label {
+                            text: "Language";
+                        }
+
+                        FullComboBox {
+                            horizontal-stretch: 1;
+                            min-width: 180px;
+                            model: root.language-names;
+                            current-index <=> root.language-index;
+                            enabled: !root.generating && (root.model-ready || root.status-error);
+                            selected(index) => {
+                                root.language-selected(index);
+                            }
+                        }
+
+                        Label {
+                            text: "Model";
+                        }
+
+                        ComboBox {
+                            horizontal-stretch: 1;
+                            min-width: 180px;
+                            model: root.model-names;
+                            current-index <=> root.model-index;
+                            enabled: !root.generating && (root.model-ready || root.status-error);
+                            selected => {
+                                root.model-selected(self.current-index);
+                            }
+                        }
+                    }
+
+                    Row {
+                        Label {
+                            text: "Voice";
+                        }
+
+                        ComboBox {
+                            colspan: 2;
+                            model: root.voice-names;
+                            current-index <=> root.voice-index;
+                            enabled: root.model-ready && !root.generating;
+                            selected => {
+                                root.voice-selected(self.current-index);
+                            }
+                        }
+
+                        CheckBox {
+                            text: "HD 48 kHz";
+                            checked <=> root.hd;
+                            enabled: root.hd-available && !root.generating;
+                            toggled => {
+                                root.hd-toggled(self.checked);
+                            }
+                        }
+                    }
+                }
+
+                TextEdit {
+                    vertical-stretch: 1;
+                    wrap: word-wrap;
+                    font-size: 15px;
+                    text <=> root.text;
+                    placeholder-text: "Type the text to speak…";
+                    enabled: !root.generating;
+                }
+
+                HorizontalBox {
+                    padding: 0;
+                    Button {
+                        text: root.generating ? "Generating…" : "Generate speech";
+                        primary: true;
+                        enabled: root.model-ready && !root.generating && root.text != "";
+                        clicked => {
+                            root.generate();
+                        }
+                    }
+
+                    if root.generating: Button {
+                        text: "Stop";
+                        clicked => {
+                            root.stop-generation();
+                        }
+                    }
+
+                    if root.generating: VerticalLayout {
+                        alignment: center;
+                        ProgressIndicator {
+                            width: 140px;
+                            indeterminate: root.generate-progress <= 0;
+                            progress: root.generate-progress;
+                        }
+                    }
+
+                    Rectangle {
+                        horizontal-stretch: 1;
+                    }
+
+                    Label {
+                        text: root.audio-info;
+                        color: Palette.foreground.transparentize(0.35);
+                        font-size: 12px;
+                    }
+
+                    Button {
+                        text: root.playing ? "■ Stop" : "▶ Play";
+                        enabled: root.has-audio;
+                        clicked => {
+                            root.toggle-playback();
+                        }
+                    }
+
+                    Button {
+                        text: "Save WAV…";
+                        enabled: root.has-audio && !root.generating;
+                        clicked => {
+                            root.save-audio();
+                        }
+                    }
+                }
+            }
+        }
+
+        // Status bar.
+        HorizontalLayout {
+            spacing: 8px;
+            padding-left: 4px;
+            padding-right: 4px;
+            height: 22px;
+
+            if root.status-busy: VerticalLayout {
+                alignment: center;
+                ProgressIndicator {
+                    width: 160px;
+                    indeterminate: root.status-progress < 0;
+                    progress: max(0, root.status-progress);
+                }
+            }
+
+            Text {
+                vertical-alignment: center;
+                horizontal-stretch: 1;
+                text: root.status-text;
+                overflow: elide;
+                font-size: 12px;
+                color: root.status-error ? #d13438 : Palette.foreground.transparentize(0.25);
+            }
+        }
+    }
+}

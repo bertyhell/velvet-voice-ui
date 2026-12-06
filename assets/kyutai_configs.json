@@ -1,0 +1,986 @@
+{
+ "dutch": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/dutch/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 6
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/dutch/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/dutch/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "dutch_24l": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/dutch_24l/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 24
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/dutch_24l/model.safetensors@2dd944b099d06bb9edbd221fef138685711d9bf0",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/dutch_24l/model.safetensors@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+ },
+ "french": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french/tokenizer.json@8843db76457a91db32077edf8dfcd1c0e3e755fd"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 6
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "remove_semicolons": true,
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   ":": ",",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/french/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "french_24l": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french_24l/tokenizer.json@8843db76457a91db32077edf8dfcd1c0e3e755fd"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 24
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "remove_semicolons": true,
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   ":": ",",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/french_24l/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/french_24l/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "german": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/german/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 6
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "remove_semicolons": true,
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "—": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/german/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/german/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "german_24l": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/german_24l/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 24
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "remove_semicolons": true,
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "—": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/german_24l/model.safetensors@2dd944b099d06bb9edbd221fef138685711d9bf0",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/german_24l/model.safetensors@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+ },
+ "italian": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/italian/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 6
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/italian/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/italian/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "italian_24l": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/italian_24l/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 24
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/italian_24l/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/italian_24l/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "portuguese": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/portuguese/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 6
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/portuguese/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/portuguese/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "portuguese_24l": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/portuguese_24l/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 24
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "«": "",
+   "»": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/portuguese_24l/model.safetensors@2dd944b099d06bb9edbd221fef138685711d9bf0",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/portuguese_24l/model.safetensors@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+ },
+ "spanish": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/spanish/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 6
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "¡": "",
+   "«": "",
+   "»": "",
+   "¿": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/spanish/model.safetensors@3e82814a68665eec246ff649b14c71331f955c06",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/spanish/model.safetensors@1e08e6a23401048648a9fdcfde2f89348215c2a7"
+ },
+ "spanish_24l": {
+  "flow_lm": {
+   "dtype": "float32",
+   "flow": {
+    "depth": 6,
+    "dim": 512
+   },
+   "insert_bos_before_voice": true,
+   "lookup_table": {
+    "dim": 1024,
+    "n_bins": 4000,
+    "tokenizer": "tokenizers",
+    "tokenizer_path": "hf://kyutai/pocket-tts-without-voice-cloning/languages/spanish_24l/tokenizer.json@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+   },
+   "transformer": {
+    "d_model": 1024,
+    "hidden_scale": 4,
+    "max_period": 10000,
+    "num_heads": 16,
+    "num_layers": 24
+   }
+  },
+  "mimi": {
+   "channels": 1,
+   "dtype": "float32",
+   "frame_rate": 12.5,
+   "inner_dim": 32,
+   "outer_dim": 512,
+   "quantizer": {
+    "dimension": 32,
+    "output_dimension": 512
+   },
+   "sample_rate": 24000,
+   "seanet": {
+    "channels": 1,
+    "compress": 2,
+    "dilation_base": 2,
+    "dimension": 512,
+    "kernel_size": 7,
+    "last_kernel_size": 3,
+    "n_filters": 64,
+    "n_residual_layers": 1,
+    "pad_mode": "constant",
+    "ratios": [
+     6,
+     5,
+     4
+    ],
+    "residual_kernel_size": 3
+   },
+   "transformer": {
+    "context": 250,
+    "d_model": 512,
+    "dim_feedforward": 2048,
+    "input_dimension": 512,
+    "layer_scale": 0.01,
+    "num_heads": 8,
+    "num_layers": 2,
+    "output_dimensions": [
+     512
+    ]
+   }
+  },
+  "replace_characters": {
+   "\"": "",
+   "(": "",
+   ")": "",
+   "[": "",
+   "]": "",
+   "¡": "",
+   "«": "",
+   "»": "",
+   "¿": "",
+   "–": ",",
+   "‘": "'",
+   "’": "'",
+   "“": "",
+   "”": "",
+   "„": ""
+  },
+  "weights_path": "hf://kyutai/pocket-tts/languages/spanish_24l/model.safetensors@2dd944b099d06bb9edbd221fef138685711d9bf0",
+  "weights_path_without_voice_cloning": "hf://kyutai/pocket-tts-without-voice-cloning/languages/spanish_24l/model.safetensors@4e1e0a3e611c51c0b4ed8174fc10f32a54644303"
+ }
+}
