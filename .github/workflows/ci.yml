@@ -30,7 +30,7 @@ jobs:
             features: --features accelerate
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: dtolnay/rust-toolchain@stable
         with:
@@ -58,7 +58,7 @@ jobs:
         shell: bash
         run: ./target/release/${{ matrix.binary }} --help
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: velvet-voice-${{ runner.os }}
           path: target/release/${{ matrix.binary }}
